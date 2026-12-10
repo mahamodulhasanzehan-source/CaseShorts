@@ -136,7 +136,7 @@ export default function ShortsCaseApp({ initialPool }: ShortsCaseAppProps) {
       ) : (
         <div className="min-h-screen bg-[#15171A]">
           <TopBar activeTab={activeTab} onSelectTab={setActiveTab} />
-          <main className="mx-auto max-w-7xl px-6 py-6">
+          <main className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6">
             <DropHistoryView
               drops={dropHistory}
               onClearHistory={handleClearHistory}

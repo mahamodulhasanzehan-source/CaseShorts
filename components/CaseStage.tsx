@@ -30,14 +30,14 @@ const ReelCard = memo(function ReelCard({ item }: { item: ShortItem }) {
   const isGoldMystery = item.rarity === 'gold';
 
   return (
-    <div className="relative flex h-[146px] w-[136px] min-w-[136px] flex-col overflow-hidden rounded-xs border border-white/15 bg-[#2A2E35] sm:h-[162px] sm:w-[172px] sm:min-w-[172px]">
+    <div className="relative flex h-[138px] w-[120px] min-w-[120px] flex-col overflow-hidden rounded-xs border border-white/15 bg-[#2A2E35] sm:h-[162px] sm:w-[172px] sm:min-w-[172px]">
       <ShortThumbnail
         videoId={item.videoId}
         title={isGoldMystery ? '★ Rare Special Item ★' : item.title}
         rarity={item.rarity}
         useGoldEmblem={isGoldMystery}
         eager
-        className="h-[98px] w-full shrink-0 sm:h-[112px]"
+        className="h-[90px] w-full shrink-0 sm:h-[112px]"
       />
       <div
         className="relative flex flex-1 flex-col justify-center px-2 py-1 sm:px-2.5 sm:py-1.5"
@@ -79,7 +79,7 @@ export default function CaseStage({
 
     const viewportWidth = viewportRef.current?.clientWidth ?? 960;
     const firstCard = trackRef.current?.firstElementChild as HTMLElement | null;
-    const cardWidth = firstCard?.offsetWidth || (viewportWidth < 640 ? 136 : 172);
+    const cardWidth = firstCard?.offsetWidth || (viewportWidth < 640 ? 120 : 172);
     const cardStep = cardWidth + CARD_GAP;
     const centerX = viewportWidth / 2;
     const jitter = (Math.random() - 0.5) * (cardWidth * 0.68);
@@ -152,7 +152,7 @@ export default function CaseStage({
               alt="CS2 Courtyard Crate Environment"
               fill
               priority
-              className="object-cover object-center"
+              className="object-cover object-[50%_46%]"
               sizes="100vw"
             />
             {phase === 'opening' && (
@@ -200,14 +200,16 @@ export default function CaseStage({
         </div>
 
         {phase === 'idle' && (
-          <div className="mt-auto flex w-full flex-col items-center">
+          <div className="mt-auto flex w-full flex-col items-center px-2">
             <button
               type="button"
               onClick={onUnlockCase}
-              className="inline-flex w-full max-w-[300px] items-center justify-center gap-3 rounded-sm border border-[#FEF08A]/70 bg-gradient-to-b from-[#FDE047] via-[#EAB308] to-[#CA8A04] px-10 py-4 font-display text-xl font-extrabold tracking-widest text-[#1A1302] uppercase shadow-[0_12px_36px_rgba(234,179,8,0.4),0_6px_16px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.55)] transition-all hover:from-[#FEF08A] hover:via-[#FACC15] hover:to-[#EAB308] hover:shadow-[0_14px_44px_rgba(250,204,21,0.55),0_6px_16px_rgba(0,0,0,0.65)] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FEF08A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15171A] sm:w-auto sm:min-w-[300px] sm:px-14 sm:py-4.5 sm:text-2xl"
+              className="group relative w-full max-w-[340px] rounded-sm bg-[#1A1405]/90 p-[3px] shadow-[0_16px_44px_rgba(0,0,0,0.8),0_0_34px_rgba(234,179,8,0.36)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_20px_52px_rgba(0,0,0,0.85),0_0_48px_rgba(250,204,21,0.55)] active:translate-y-0 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FEF08A] sm:w-auto sm:min-w-[340px]"
             >
-              <LockOpen className="h-5 w-5 stroke-[2.4] sm:h-6 sm:w-6" />
-              <span>Unlock Container</span>
+              <span className="flex w-full items-center justify-center gap-3 rounded-[2px] border border-[#FEF08A]/85 bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#D97706] px-8 py-4 font-display text-2xl font-extrabold tracking-widest text-[#181102] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] transition-colors group-hover:from-[#FEF9C3] group-hover:via-[#FDE047] group-hover:to-[#EAB308] whitespace-nowrap sm:px-14 sm:py-5 sm:text-3xl">
+                <LockOpen className="h-6 w-6 stroke-[2.5] sm:h-7 sm:w-7" />
+                <span>Unlock Container</span>
+              </span>
             </button>
           </div>
         )}

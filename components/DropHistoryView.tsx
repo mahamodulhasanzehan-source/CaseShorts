@@ -93,12 +93,12 @@ export default function DropHistoryView({
                 rel="noopener noreferrer"
                 className="group flex flex-col overflow-hidden rounded-sm border border-white/10 bg-[#12151B] transition-colors hover:border-white/25 hover:bg-[#161A22]"
               >
-                <div className="flex items-center gap-3 p-3">
+                <div className="flex items-center gap-2.5 p-2.5 sm:gap-3 sm:p-3">
                   <ShortThumbnail
                     videoId={drop.item.videoId}
                     title={drop.item.title}
                     rarity={drop.item.rarity}
-                    className="h-16 w-24 shrink-0 rounded-xs"
+                    className="h-14 w-20 shrink-0 rounded-xs sm:h-16 sm:w-24"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-xs font-medium text-white">
