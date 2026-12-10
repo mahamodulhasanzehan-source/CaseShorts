@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import Image from 'next/image';
 import { Film } from 'lucide-react';
 import goldEmblemImg from '@/src/assets/images/gold_rare_emblem_1796914078315.jpg';
@@ -17,7 +17,7 @@ interface ShortThumbnailProps {
   className?: string;
 }
 
-export default function ShortThumbnail({
+function ShortThumbnail({
   videoId,
   title,
   rarity,
@@ -41,7 +41,7 @@ export default function ShortThumbnail({
         <div
           className="pointer-events-none absolute inset-0"
           style={{
-            background: `radial-gradient(circle at center, transparent 45%, rgba(11,13,16,0.72) 100%)`,
+            background: 'radial-gradient(circle at center, transparent 45%, rgba(11,13,16,0.72) 100%)',
           }}
         />
       </div>
@@ -59,7 +59,7 @@ export default function ShortThumbnail({
           priority={eager}
           sizes="(max-width: 768px) 220px, 320px"
           onError={() => setFailed(true)}
-          className="object-cover transition-transform duration-300"
+          className="object-cover"
         />
       ) : (
         <div
@@ -76,3 +76,5 @@ export default function ShortThumbnail({
     </div>
   );
 }
+
+export default memo(ShortThumbnail);

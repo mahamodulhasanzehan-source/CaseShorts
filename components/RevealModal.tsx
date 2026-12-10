@@ -79,7 +79,7 @@ export default function RevealModal({ item, onClose }: RevealModalProps) {
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
             aria-label={item.title}
-            className="block aspect-[9/16] w-[270px] overflow-hidden rounded-sm bg-[#0B0D10] sm:w-[310px]"
+            className="block aspect-[9/16] w-[min(76vw,300px)] max-h-[78dvh] overflow-hidden rounded-sm bg-[#0B0D10]"
             style={{
               border: `2px solid ${RARITY_CONFIGS[item.rarity].hex}`,
               boxShadow: `0 20px 60px rgba(0,0,0,0.85), 0 0 48px ${RARITY_CONFIGS[item.rarity].glowRgba}`,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import CaseStage, { type CasePhase } from '@/components/CaseStage';
 import DropHistoryView from '@/components/DropHistoryView';
 import RevealModal from '@/components/RevealModal';
@@ -8,7 +8,7 @@ import TopBar, { type ActiveTab } from '@/components/TopBar';
 import { caseAudio } from '@/lib/audio';
 import { buildRouletteReel, pickWinningShort } from '@/lib/rarity';
 import { loadDropHistory, saveDropHistory } from '@/lib/storage';
-import { getShortsUrl } from '@/lib/youtube';
+import { getShortsUrl, getThumbnailUrl } from '@/lib/youtube';
 import type { ShortItem, UnboxedDrop } from '@/types/shorts';
 
 interface ShortsCaseAppProps {
@@ -25,8 +25,8 @@ export default function ShortsCaseApp({ initialPool }: ShortsCaseAppProps) {
   const [reelItems, setReelItems] = useState<ShortItem[]>([]);
   const [pendingWinner, setPendingWinner] = useState<ShortItem | null>(null);
   const [revealedItem, setRevealedItem] = useState<ShortItem | null>(null);
-  const [openedSessionIds, setOpenedSessionIds] = useState<string[]>([]);
 
+  const openedSessionIdsRef = useRef<Set<string>>(new Set());
   const autoOpenAnchorRef = useRef<HTMLAnchorElement | null>(null);
   const openingTimerRef = useRef<number | null>(null);
 
@@ -35,7 +35,12 @@ export default function ShortsCaseApp({ initialPool }: ShortsCaseAppProps) {
     Promise.resolve().then(() => {
       if (!active) return;
       setDropHistory(loadDropHistory());
-      caseAudio.setMuted(false);
+      // Preload fixed thumbnails quietly so roulette spin starts with cached frames
+      for (const item of initialPool) {
+        const img = new window.Image();
+        img.referrerPolicy = 'no-referrer';
+        img.src = getThumbnailUrl(item.videoId);
+      }
     });
     return () => {
       active = false;
@@ -43,30 +48,19 @@ export default function ShortsCaseApp({ initialPool }: ShortsCaseAppProps) {
         window.clearTimeout(openingTimerRef.current);
       }
     };
-  }, []);
-
-  const activePool = useMemo(() => {
-    const seen = new Set<string>();
-    const deduped: ShortItem[] = [];
-    for (const item of initialPool) {
-      if (!item.videoId || seen.has(item.videoId)) continue;
-      seen.add(item.videoId);
-      deduped.push(item);
-    }
-    return deduped;
   }, [initialPool]);
 
   const startSpin = useCallback(() => {
-    if (phase !== 'idle' || activePool.length === 0) return;
+    if (phase !== 'idle' || initialPool.length === 0) return;
     setRevealedItem(null);
     caseAudio.playUnlockClick();
 
-    const openedSet = new Set(openedSessionIds);
-    const remainingPool = activePool.filter((item) => !openedSet.has(item.videoId));
-    const eligiblePool = remainingPool.length > 0 ? remainingPool : activePool;
+    const openedSet = openedSessionIdsRef.current;
+    const remainingPool = initialPool.filter((item) => !openedSet.has(item.videoId));
+    const eligiblePool = remainingPool.length > 0 ? remainingPool : initialPool;
 
     const winner = pickWinningShort(eligiblePool);
-    const reel = buildRouletteReel(activePool, winner, 62, WINNER_INDEX);
+    const reel = buildRouletteReel(initialPool, winner, 62, WINNER_INDEX);
     setPendingWinner(winner);
     setReelItems(reel);
     setPhase('opening');
@@ -75,7 +69,7 @@ export default function ShortsCaseApp({ initialPool }: ShortsCaseAppProps) {
       setPhase('spinning');
       openingTimerRef.current = null;
     }, OPENING_DURATION_MS);
-  }, [activePool, openedSessionIds, phase]);
+  }, [initialPool, phase]);
 
   const handleSpinComplete = useCallback(() => {
     setPhase('idle');
@@ -83,13 +77,12 @@ export default function ShortsCaseApp({ initialPool }: ShortsCaseAppProps) {
 
     caseAudio.playRarityReveal(pendingWinner.rarity);
 
-    setOpenedSessionIds((prev) => {
-      const next = prev.includes(pendingWinner.videoId)
-        ? prev
-        : [...prev, pendingWinner.videoId];
-      // Once every Short has been opened in this visit, clear older entries so infinite unlocking continues
-      return next.length >= activePool.length ? [pendingWinner.videoId] : next;
-    });
+    const openedSet = openedSessionIdsRef.current;
+    openedSet.add(pendingWinner.videoId);
+    if (openedSet.size >= initialPool.length) {
+      openedSet.clear();
+      openedSet.add(pendingWinner.videoId);
+    }
 
     if (autoOpenAnchorRef.current) {
       autoOpenAnchorRef.current.href = getShortsUrl(pendingWinner.videoId);
@@ -108,7 +101,7 @@ export default function ShortsCaseApp({ initialPool }: ShortsCaseAppProps) {
       saveDropHistory(next);
       return next;
     });
-  }, [activePool.length, pendingWinner]);
+  }, [initialPool.length, pendingWinner]);
 
   const handleClearHistory = () => {
     setDropHistory([]);

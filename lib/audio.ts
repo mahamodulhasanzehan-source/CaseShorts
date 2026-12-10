@@ -3,10 +3,9 @@ import type { RarityTier } from '@/types/shorts';
 class CaseAudioEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
-  private muted = false;
 
   private ensureContext(): AudioContext | null {
-    if (this.muted || typeof window === 'undefined') return null;
+    if (typeof window === 'undefined') return null;
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -18,24 +17,17 @@ class CaseAudioEngine {
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-    if (!this.noiseBuffer) {
-      const sampleRate = this.ctx.sampleRate;
-      const buffer = this.ctx.createBuffer(1, sampleRate * 0.5, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-      this.noiseBuffer = buffer;
-    }
     return this.ctx;
   }
 
-  public setMuted(muted: boolean) {
-    this.muted = muted;
-  }
-
-  public isMuted(): boolean {
-    return this.muted;
+  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (!this.noiseBuffer) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.45, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBuffer = buffer;
+    }
+    return this.noiseBuffer;
   }
 
   public playUnlockClick() {
@@ -44,7 +36,6 @@ class CaseAudioEngine {
 
     const now = ctx.currentTime;
 
-    // Metallic key turn click
     const keyOsc = ctx.createOscillator();
     const keyGain = ctx.createGain();
     keyOsc.type = 'triangle';
@@ -57,7 +48,6 @@ class CaseAudioEngine {
     keyOsc.start(now);
     keyOsc.stop(now + 0.04);
 
-    // Padlock unlatch + case lid pop
     const latchOsc = ctx.createOscillator();
     const latchGain = ctx.createGain();
     latchOsc.type = 'sine';
@@ -71,25 +61,22 @@ class CaseAudioEngine {
     latchOsc.start(now + 0.14);
     latchOsc.stop(now + 0.34);
 
-    // Lid swing air sweep
-    if (this.noiseBuffer) {
-      const noise = ctx.createBufferSource();
-      noise.buffer = this.noiseBuffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(900, now + 0.18);
-      filter.frequency.exponentialRampToValueAtTime(2400, now + 0.52);
-      filter.Q.setValueAtTime(1.2, now);
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.001, now);
-      nGain.gain.setValueAtTime(0.1, now + 0.18);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(ctx.destination);
-      noise.start(now + 0.18);
-      noise.stop(now + 0.56);
-    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.getNoiseBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, now + 0.18);
+    filter.frequency.exponentialRampToValueAtTime(2400, now + 0.52);
+    filter.Q.setValueAtTime(1.2, now);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.001, now);
+    nGain.gain.setValueAtTime(0.1, now + 0.18);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now + 0.18);
+    noise.stop(now + 0.56);
   }
 
   public playRouletteTick(progress = 0.5) {
@@ -99,7 +86,6 @@ class CaseAudioEngine {
     const now = ctx.currentTime;
     const t = Math.max(0, Math.min(1, progress));
 
-    // Crisp, dry CS2 wheel tick: tight woody/plastic resonance with minimal tail
     const bodyOsc = ctx.createOscillator();
     const bodyGain = ctx.createGain();
     bodyOsc.type = 'sine';
@@ -112,7 +98,6 @@ class CaseAudioEngine {
     bodyOsc.start(now);
     bodyOsc.stop(now + 0.013);
 
-    // Micro upper snap transient
     const snapOsc = ctx.createOscillator();
     const snapGain = ctx.createGain();
     snapOsc.type = 'triangle';

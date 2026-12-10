@@ -1,10 +1,11 @@
 'use client';
 
+import { useMemo } from 'react';
 import { ExternalLink, Trash2 } from 'lucide-react';
 import ShortThumbnail from '@/components/ShortThumbnail';
 import { RARITY_CONFIGS, RARITY_ORDER } from '@/lib/rarity';
 import { getShortsUrl } from '@/lib/youtube';
-import type { UnboxedDrop } from '@/types/shorts';
+import type { RarityTier, UnboxedDrop } from '@/types/shorts';
 
 interface DropHistoryViewProps {
   drops: UnboxedDrop[];
@@ -17,6 +18,20 @@ export default function DropHistoryView({
   onClearHistory,
   onGoToOpen,
 }: DropHistoryViewProps) {
+  const tierCounts = useMemo(() => {
+    const counts: Record<RarityTier, number> = {
+      blue: 0,
+      purple: 0,
+      pink: 0,
+      red: 0,
+      gold: 0,
+    };
+    for (const drop of drops) {
+      counts[drop.item.rarity] += 1;
+    }
+    return counts;
+  }, [drops]);
+
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -27,7 +42,6 @@ export default function DropHistoryView({
           <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-zinc-400">
             <span className="font-mono-num">{drops.length} Total Unboxed</span>
             {RARITY_ORDER.map((tier) => {
-              const count = drops.filter((d) => d.item.rarity === tier).length;
               const cfg = RARITY_CONFIGS[tier];
               return (
                 <span key={tier} className="inline-flex items-center gap-1.5">
@@ -35,7 +49,7 @@ export default function DropHistoryView({
                     ·
                   </span>
                   <span style={{ color: cfg.hex }}>{cfg.label}:</span>
-                  <span className="font-mono-num text-zinc-200">{count}</span>
+                  <span className="font-mono-num text-zinc-200">{tierCounts[tier]}</span>
                 </span>
               );
             })}

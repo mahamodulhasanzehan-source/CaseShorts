@@ -6,7 +6,6 @@ export interface ShortItem {
   rarity: RarityTier;
   tags: string[];
   channelTitle?: string;
-  isCustom?: boolean;
 }
 
 export interface UnboxedDrop {
@@ -18,11 +17,7 @@ export interface UnboxedDrop {
 export interface RarityConfig {
   tier: RarityTier;
   label: string;
-  csName: string;
   odds: number;
   hex: string;
   glowRgba: string;
-  borderClass: string;
-  textClass: string;
-  bgTintClass: string;
 }
