@@ -1,0 +1,6 @@
+{
+  "name": "Shorts Case",
+  "description": "CS2-style tactical case opening game for chaotic YouTube Shorts, dank memes, and unhinged comment edits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
